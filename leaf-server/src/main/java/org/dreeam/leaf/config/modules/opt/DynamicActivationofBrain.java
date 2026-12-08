@@ -18,18 +18,26 @@ public class DynamicActivationofBrain extends ConfigModule {
         return ConfigCategory.PERF.basePath() + ".dab";
     }
 
-    public static boolean enabled = false;
-    public static double startDistance = 12.0;
+    // EveriaLeaf: Enabled with safe 16-block full-AI radius, water protection, and RPG/Display/NPC exclusions
+    public static boolean enabled = true;
+    public static double startDistance = 16.0;
     public static double startDistanceSquared;
     public static int maximumActivationPrio = 20;
     public static double activationDistanceMod = 8.0;
-    public static boolean dontEnableIfInWater = false;
+    public static boolean dontEnableIfInWater = true;
     public static List<String> blackedEntities = new ArrayList<>(Arrays.asList(
         "villager",
         "axolotl",
         "hoglin",
         "zombified_piglin",
-        "goat"
+        "goat",
+        "iron_golem",
+        "allay",
+        "armor_stand",
+        "interaction",
+        "item_display",
+        "block_display",
+        "text_display"
     ));
 
     @Override

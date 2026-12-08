@@ -25,7 +25,7 @@ import java.util.function.Consumer;
 @NullMarked
 public final class AsyncPathProcessor {
 
-    private static final String THREAD_PREFIX = "Leaf Async Pathfinding";
+    private static final String THREAD_PREFIX = "EveriaLeaf Async Pathfinding";
     public static final Logger LOGGER = LogManager.getLogger(THREAD_PREFIX);
     private static long lastWarnMillis = System.currentTimeMillis();
     public static @Nullable ThreadPoolExecutor PATH_PROCESSING_EXECUTOR = null;
@@ -49,8 +49,21 @@ public final class AsyncPathProcessor {
         }
     }
 
+    private static void safeRun(Runnable task) {
+        try {
+            task.run();
+        } catch (Throwable t) {
+            LOGGER.error("Unhandled exception during async pathfinding task; isolated to protect server stability", t);
+        }
+    }
+
     static void queue(Runnable path) {
-        PATH_PROCESSING_EXECUTOR.execute(path);
+        ThreadPoolExecutor executor = PATH_PROCESSING_EXECUTOR;
+        if (executor == null || executor.isShutdown()) {
+            safeRun(path);
+            return;
+        }
+        executor.execute(() -> safeRun(path));
     }
 
     private static int getCorePoolSize() {
@@ -91,12 +104,12 @@ public final class AsyncPathProcessor {
                             workQueue.drainTo(pendingTasks);
 
                             for (Runnable pendingTask : pendingTasks) {
-                                pendingTask.run();
+                                safeRun(pendingTask);
                             }
                         }
-                        rejectedTask.run();
+                        safeRun(rejectedTask);
                     }
-                    case CALLER_RUNS -> rejectedTask.run();
+                    case CALLER_RUNS -> safeRun(rejectedTask);
                 }
             }
 

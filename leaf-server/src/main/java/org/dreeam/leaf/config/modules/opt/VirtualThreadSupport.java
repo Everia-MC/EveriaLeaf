@@ -9,10 +9,11 @@ public class VirtualThreadSupport extends ConfigModule {
         return ConfigCategory.PERF.basePath() + ".use-virtual-thread";
     }
 
-    public static boolean bukkitAsyncScheduler = false;
+    // EveriaLeaf: Leverage JDK 25 Virtual Threads for async plugin tasks, chat, and profile downloads
+    public static boolean bukkitAsyncScheduler = true;
     public static boolean foliaAsyncScheduler = false;
     public static boolean asyncChatExecutor = true;
-    public static boolean downloadPool = false;
+    public static boolean downloadPool = true;
 
     @Override
     public void onLoaded() {

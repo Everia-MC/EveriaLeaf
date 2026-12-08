@@ -1,21 +1,22 @@
-name: Build Leaf 26.2
+name: Build EveriaLeaf 26.2
 
 on:
   push:
     branches: [ "ver/26.2" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
-    # Run workflow only on main repo
-    if: ${{ github.repository == 'Winds-Studio/Leaf' }}
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     env:
       MC_VERSION: "26.2"
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - name: Checkout repository
-        uses: useblacksmith/checkout@v1
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -26,54 +27,56 @@ jobs:
           java-version: '25'
           cache: gradle
 
-      - name: Configure Git
+      - name: Configure Git & Gradle permissions
         run: |
+          chmod +x gradlew
           git config --global user.email "no-reply@github.com"
-          git config --global user.name "Github Actions"
+          git config --global user.name "EveriaLeaf CI"
 
       - name: Apply patches
         run: ./gradlew applyAllPatches --stacktrace --no-daemon
-      - name: Create LeafclipJar
+
+      - name: Create EveriaLeaf Paperclip/Leafclip JAR
         run: ./gradlew createLeafclipJar --stacktrace --no-daemon
 
-      - name: Prepare release notes and artifacts
+      - name: Package EveriaLeaf artifact & release notes
         run: |
-          chmod +x ./scripts/prepareRelease.sh
-          ./scripts/prepareRelease.sh
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPO: ${{ github.repository }}
-          MC_VERSION: ${{ env.MC_VERSION }}
-          BUILD_NUMBER: ${{ env.BUILD_NUMBER }}
+          JAR_OUT="everialeaf-${MC_VERSION}-${BUILD_NUMBER}.jar"
+          mv ./leaf-server/build/libs/leaf-leafclip-${MC_VERSION}*.jar "./${JAR_OUT}"
+          SHA256=$(sha256sum "./${JAR_OUT}" | awk '{print $1}')
+          echo "${SHA256}  ${JAR_OUT}" > "./${JAR_OUT}.sha256"
+          {
+            echo "## EveriaLeaf ${MC_VERSION} (Build #${BUILD_NUMBER})"
+            echo ""
+            echo "Stability-hardened & 8-core RPG optimized fork of LeafMC for EveriaMC."
+            echo ""
+            echo "### Checksum"
+            echo "\`\`\`"
+            echo "SHA256: ${SHA256}"
+            echo "\`\`\`"
+            echo ""
+            echo "### Recent Commits"
+            git log -n 10 --pretty=format:"- \`%h\` %s (%an)"
+          } > ./release_notes.md
 
-      - name: Release Leaf
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: everialeaf-${{ env.MC_VERSION }}-${{ env.BUILD_NUMBER }}
+          path: |
+            ./everialeaf-${{ env.MC_VERSION }}-${{ env.BUILD_NUMBER }}.jar
+            ./everialeaf-${{ env.MC_VERSION }}-${{ env.BUILD_NUMBER }}.jar.sha256
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          name: "Leaf ${{ env.MC_VERSION }}"
-          tag_name: "ver-${{ env.MC_VERSION }}"
-          files: "./leaf-${{ env.MC_VERSION }}-${{ env.BUILD_NUMBER }}.jar"
+          name: "EveriaLeaf ${{ env.MC_VERSION }} (Build #${{ env.BUILD_NUMBER }})"
+          tag_name: "everialeaf-${{ env.MC_VERSION }}-b${{ env.BUILD_NUMBER }}"
+          files: |
+            ./everialeaf-${{ env.MC_VERSION }}-${{ env.BUILD_NUMBER }}.jar
+            ./everialeaf-${{ env.MC_VERSION }}-${{ env.BUILD_NUMBER }}.jar.sha256
           body_path: "./release_notes.md"
           token: "${{ secrets.GITHUB_TOKEN }}"
           target_commitish: "${{ github.sha }}"
           draft: false
           prerelease: false
-
-      - name: Publish to download API
-        env:
-          FILL_USERNAME: ${{ secrets.FILL_USERNAME }}
-          FILL_PASSWORD: ${{ secrets.FILL_PASSWORD }}
-          FILL_USER_AGENT: "Leaf-CI/${{ env.MC_VERSION }}-${{ env.BUILD_NUMBER }} (https://github.com/Winds-Studio/Leaf)"
-        run: |
-          node scripts/publish-build.mjs --api https://dl.leafmc.one --project leaf \
-            --family "$(echo "$MC_VERSION" | cut -d. -f1-2)" --version "$MC_VERSION" \
-            --build "$BUILD_NUMBER" \
-            --repo . --download "server:default=./leaf-$MC_VERSION-$BUILD_NUMBER.jar" \
-            --channel ALPHA
-
-      - name: Notify Leaf website builds fetch
-        env:
-          BUILD_WEBHOOK_TOKEN: ${{ secrets.BUILD_WEBHOOK_TOKEN }}
-        run: |
-          curl -fsS -X POST \
-          -H "Authorization: Bearer $BUILD_WEBHOOK_TOKEN" \
-          https://www.leafmc.one/api/webhooks/build-published

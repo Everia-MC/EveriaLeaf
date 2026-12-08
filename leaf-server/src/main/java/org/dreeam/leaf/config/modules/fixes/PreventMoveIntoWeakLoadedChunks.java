@@ -9,8 +9,9 @@ public class PreventMoveIntoWeakLoadedChunks extends ConfigModule {
         return ConfigCategory.FIXES.basePath() + ".prevent-moving-into-weak-loaded-chunks";
     }
 
-    public static boolean enabled = false;
-    public static boolean projectiles = false;
+    // EveriaLeaf: Prevent entities & projectiles from forcing synchronous weak-chunk loads
+    public static boolean enabled = true;
+    public static boolean projectiles = true;
 
     public static boolean isProjectileEnabled() {
         return enabled && projectiles;

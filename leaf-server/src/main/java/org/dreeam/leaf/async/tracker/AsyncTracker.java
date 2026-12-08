@@ -142,7 +142,11 @@ public final class AsyncTracker {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (ExecutionException e) {
-            throw new RuntimeException(e);
+            // EveriaLeaf: Isolate async tracker slice exceptions instead of crashing the entire ServerLevel tick loop
+            org.apache.logging.log4j.LogManager.getLogger(THREAD_NAME).error(
+                "Exception in async entity tracker task; skipping slice to keep server tick alive",
+                e.getCause() != null ? e.getCause() : e
+            );
         }
     }
 }

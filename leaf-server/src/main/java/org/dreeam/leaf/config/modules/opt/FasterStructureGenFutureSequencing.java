@@ -9,7 +9,8 @@ public class FasterStructureGenFutureSequencing extends ConfigModule {
         return ConfigCategory.PERF.basePath();
     }
 
-    public static boolean enabled = true;
+    // EveriaLeaf: Disabled by default to preserve deterministic structure future ordering with custom worldgens (e.g. Iris)
+    public static boolean enabled = false;
 
     @Override
     public void onLoaded() {

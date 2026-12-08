@@ -11,11 +11,11 @@ public class AsyncPathfinding extends ConfigModule {
         return ConfigCategory.ASYNC.basePath() + ".async-pathfinding";
     }
 
-    public static boolean enabled = false;
+    public static boolean enabled = true;
     public static int asyncPathfindingMaxThreads = 0;
-    public static int asyncPathfindingKeepalive = 0;
+    public static int asyncPathfindingKeepalive = 60;
     public static int asyncPathfindingQueueSize = 0;
-    public static PathfindTaskRejectPolicy asyncPathfindingRejectPolicy = PathfindTaskRejectPolicy.FLUSH_ALL;
+    public static PathfindTaskRejectPolicy asyncPathfindingRejectPolicy = PathfindTaskRejectPolicy.CALLER_RUNS;
     private static boolean asyncPathfindingInitialized;
 
     @Override
@@ -42,7 +42,12 @@ public class AsyncPathfinding extends ConfigModule {
         asyncPathfindingQueueSize = globalConfig.getInt(basePath() + ".queue-size", asyncPathfindingQueueSize);
 
         if (asyncPathfindingMaxThreads <= 0) {
-            asyncPathfindingMaxThreads = Math.max(availableProcessors / 4, 1);
+            // EveriaLeaf: Conservative thread sizing for shared 4-8 vCPU VPS (leaves headroom for main tick, Netty, Moonrise & DBs)
+            asyncPathfindingMaxThreads = Math.clamp(availableProcessors / 3, 1, 4);
+        }
+
+        if (asyncPathfindingKeepalive <= 0) {
+            asyncPathfindingKeepalive = 60;
         }
 
         if (!enabled) {
@@ -53,10 +58,9 @@ public class AsyncPathfinding extends ConfigModule {
             asyncPathfindingQueueSize = asyncPathfindingMaxThreads * 256;
         }
 
+        // EveriaLeaf: Default to CALLER_RUNS instead of FLUSH_ALL to prevent synchronous queue-drain lag spikes
         asyncPathfindingRejectPolicy = PathfindTaskRejectPolicy.fromString(globalConfig.getString(basePath() + ".reject-policy",
-            availableProcessors >= 12 && asyncPathfindingQueueSize < 512
-                ? PathfindTaskRejectPolicy.FLUSH_ALL.toString()
-                : PathfindTaskRejectPolicy.CALLER_RUNS.toString())
+            PathfindTaskRejectPolicy.CALLER_RUNS.toString())
         );
 
         if (enabled) {

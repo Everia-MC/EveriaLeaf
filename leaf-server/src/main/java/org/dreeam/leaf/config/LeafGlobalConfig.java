@@ -19,19 +19,15 @@ public class LeafGlobalConfig {
         configFile.set("config-version", LeafConfig.CURRENT_CONFIG_VERSION);
 
         configFile.addComments("config-version", pickStringRegionBased("""
-                Leaf Config
+                EveriaLeaf Config (Stability-Hardened Fork of LeafMC)
 
-                Website: https://www.leafmc.one/
-                Docs: https://www.leafmc.one/docs/getting-started
-                GitHub Repo: https://github.com/Winds-Studio/Leaf
-                Discord: https://discord.com/invite/gfgAwdSEuM""",
+                GitHub Repo: https://github.com/Everia-MC/EveriaLeaf
+                Upstream Docs: https://www.leafmc.one/docs/getting-started""",
             """
-                Leaf 配置
+                EveriaLeaf 配置 (基于 LeafMC 的高稳定性定制分支)
 
-                官网: https://www.leafmc.one/zh/
-                文档: https://www.leafmc.one/zh/docs/getting-started
-                GitHub 仓库: https://github.com/Winds-Studio/Leaf
-                QQ社区群: 619278377"""));
+                GitHub 仓库: https://github.com/Everia-MC/EveriaLeaf
+                上游文档: https://www.leafmc.one/zh/docs/getting-started"""));
 
         // Pre-structure to force order
         structureConfig();

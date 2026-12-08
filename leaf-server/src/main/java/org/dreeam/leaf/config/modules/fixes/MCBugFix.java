@@ -13,9 +13,10 @@ public class MCBugFix extends ConfigModule {
 
     public static final Logger LOGGER = LogManager.getLogger("Leaf Vanilla Bug Fix");
 
-    public static boolean mc270656 = false;
-    public static boolean mc301114 = false;
-    public static int mc301114maxCombatEntries = 10240;
+    // EveriaLeaf: Enable vanilla advancement & boss CombatTracker memory-leak fixes by default
+    public static boolean mc270656 = true;
+    public static boolean mc301114 = true;
+    public static int mc301114maxCombatEntries = 512;
     public static boolean mc152094 = false;
 
     @Override
