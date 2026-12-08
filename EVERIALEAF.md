@@ -1,6 +1,8 @@
-# EveriaLeaf (`ver/26.2`)
+﻿# EveriaLeaf (er/26.2)
 
-**EveriaLeaf** adalah fork khusus dari [LeafMC (`Winds-Studio/Leaf`)](https://github.com/Winds-Studio/Leaf) berbasis Paper/Gale/Purpur/Pufferfish untuk **Minecraft 26.2**, yang dirancang dengan prinsip **Stability-First** untuk server RPG/Survival ber-plugin padat (60+ plugin seperti `Iris`, `Nexo`/`ItemsAdder`, `Citizens`, `WorldGuard`, `ProtocolLib`, `PacketEvents`, `LevelledMobs`, `AuraSkills`) pada arsitektur VPS 4–8 Core.
+Repositori Resmi: https://github.com/Everia-MC/EveriaLeaf
+
+**EveriaLeaf** adalah fork khusus dari [LeafMC (`Winds-Studio/Leaf`)](https://github.com/Winds-Studio/Leaf) berbasis Paper/Gale/Purpur/Pufferfish untuk **Minecraft 26.2**, yang dirancang dengan prinsip **Stability-First** untuk server RPG/Survival ber-plugin padat (60+ plugin seperti `Iris`, `Nexo`/`ItemsAdder`, `Citizens`, `WorldGuard`, `ProtocolLib`, `PacketEvents`, `LevelledMobs`, `AuraSkills`) pada arsitektur VPS 4â€“8 Core.
 
 ---
 
@@ -25,7 +27,7 @@
   - Mencegah entitas cepat dan proyektil (`projectiles = true`) memicu pemuatan *weak-loaded chunk* secara sinkron di *main thread*.
 - **RPG-Safe Dynamic Activation of Brain (`DAB`)**:
   - Aktif pada radius aman `16.0` blok dengan proteksi air (`dont-enable-if-in-water = true`).
-  - Mengecualikan entitas sensitif plugin secara bawaan: `armor_stand`, `interaction`, `item_display`, `block_display`, `text_display`, `villager`, `iron_golem`, `allay`, `axolotl`, `hoglin`, `zombified_piglin`, `goat` — sehingga NPC `Citizens`, hologram `FancyHolograms`, serta furnitur/model `Nexo`/`ItemsAdder` tidak pernah membeku.
+  - Mengecualikan entitas sensitif plugin secara bawaan: `armor_stand`, `interaction`, `item_display`, `block_display`, `text_display`, `villager`, `iron_golem`, `allay`, `axolotl`, `hoglin`, `zombified_piglin`, `goat` â€” sehingga NPC `Citizens`, hologram `FancyHolograms`, serta furnitur/model `Nexo`/`ItemsAdder` tidak pernah membeku.
 - **Efisiensi Packet, BlockEntity & JDK 25 Virtual Threads**:
   - `reduce-entity-move-packets` & `reduce-entity-motion-packets` aktif untuk memangkas paket *zero-delta* melewati `ProtocolLib`/`PacketEvents` & Velocity.
   - `sleeping-block-entity` & `throttle-mob-spawning` aktif secara default.
